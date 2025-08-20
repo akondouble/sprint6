@@ -39,7 +39,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Error parsing form", http.StatusBadRequest)
 		return
 	}
-	file, _, err := r.FormFile("myFile")
+	file, _, err := r.FormFile("index.html")
 	if err != nil {
 		log.Println("Error getting the file:", err)
 		http.Error(w, "Error getting file", http.StatusBadRequest)
