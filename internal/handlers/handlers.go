@@ -54,7 +54,7 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := service.Convert(string(content))
+	result, err := service.DetectAndConvert(string(content))
 	if err != nil {
 		log.Println("Error during conversion:", err)
 		http.Error(w, "Conversion error", http.StatusInternalServerError)

@@ -8,13 +8,11 @@ import (
 	"github.com/Yandex-Practicum/go1fl-sprint6-final/internal/handlers"
 )
 
-// Server представляет HTTP-сервер
 type Server struct {
-	logger *log.Logger
-	server *http.Server
+	Logger *log.Logger
+	*http.Server
 }
 
-// NewServer создаёт и настраивает сервер
 func NewServer(logger *log.Logger) *Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", handlers.MainHandler)
@@ -29,14 +27,5 @@ func NewServer(logger *log.Logger) *Server {
 		IdleTimeout:  15 * time.Second,
 	}
 
-	return &Server{
-		logger: logger,
-		server: srv,
-	}
-}
-
-// Start запускает сервер
-func (s *Server) Start() error {
-	s.logger.Printf("Сервер запущен на порту 8080")
-	return s.server.ListenAndServe()
+	return &Server{Logger: logger, Server: srv}
 }

@@ -6,25 +6,20 @@ import (
 	"github.com/Yandex-Practicum/go1fl-sprint6-final/pkg/morse"
 )
 
-func Convert(input string) (string, error) {
-	trimmed := strings.TrimSpace(input)
-
-	// Если строка содержит только '.', '-', ' ' — скорее всего, это код Морзе
-	if isMorse(trimmed) {
-		return morse.ToText(trimmed), nil
-	}
-
-	// Иначе преобразуем в код Морзе
-	return morse.ToMorse(trimmed), nil
-}
-
-// isMorse проверяет, является ли строка кодом Морзе
-func isMorse(s string) bool {
-	s = strings.TrimSpace(s)
-	for _, ch := range s {
-		if ch != '.' && ch != '-' && ch != ' ' && ch != '\n' {
-			return false
+func DetectAndConvert(input string) (string, error) {
+	isMorse := true
+	for _, r := range input {
+		if !strings.ContainsRune(".- /", r) {
+			isMorse = false
+			break
 		}
 	}
-	return len(s) > 0
+
+	if isMorse {
+		result := morse.ToText(input)
+		return result, nil
+	} else {
+		result := morse.ToMorse(input)
+		return result, nil
+	}
 }

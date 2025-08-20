@@ -8,14 +8,11 @@ import (
 )
 
 func main() {
-	// Создание логгера
 	logger := log.New(os.Stdout, "myapp: ", log.LstdFlags)
 
-	// Создание и настройка сервера
 	srv := server.NewServer(logger)
 
-	// Запуск сервера
-	err := srv.Start()
+	err := srv.ListenAndServe()
 	if err != nil {
 		logger.Fatal(err)
 	}
