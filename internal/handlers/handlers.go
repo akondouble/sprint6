@@ -12,13 +12,7 @@ import (
 )
 
 func MainHandler(w http.ResponseWriter, r *http.Request) {
-	filePath, err := filepath.Abs("index.html")
-	if err != nil {
-		log.Println("Error locating file:", err)
-		http.Error(w, "Error locating file", http.StatusInternalServerError)
-		return
-	}
-
+	filePath := "index.html"
 	data, err := os.ReadFile(filePath)
 	if err != nil {
 		log.Println("Error loading page:", err)
@@ -32,14 +26,14 @@ func MainHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func UploadHandler(w http.ResponseWriter, r *http.Request) {
-
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		log.Println("Error parsing form:", err)
 		http.Error(w, "Error parsing form", http.StatusBadRequest)
 		return
 	}
-	file, _, err := r.FormFile("index.html")
+
+	file, header, err := r.FormFile("myFile")
 	if err != nil {
 		log.Println("Error getting the file:", err)
 		http.Error(w, "Error getting file", http.StatusBadRequest)
@@ -67,12 +61,16 @@ func UploadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fileName := filepath.Join("uploads", time.Now().UTC().Format("2006-01-02_15-04-05")+".txt")
+	ext := filepath.Ext(header.Filename)
+	fileName := filepath.Join("uploads", time.Now().UTC().Format("2006-01-02_15-04-05")+ext)
+
 	if err := os.WriteFile(fileName, []byte(result), 0644); err != nil {
 		log.Println("Error writing to file:", err)
 		http.Error(w, "Error saving the conversion result", http.StatusInternalServerError)
 		return
 	}
 
-	w.Write([]byte("Conversion result saved in: " + fileName))
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(result))
 }
